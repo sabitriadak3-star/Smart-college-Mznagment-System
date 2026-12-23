@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Students · Smart College{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">View Students</h1>
+  <a class="btn btn-primary" href="{{ url_for('add_student') }}">Add student</a>
+</div>
+<div class="card panel">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Roll number</th>
+          <th>Email</th>
+          <th>Course</th>
+          <th>Attendance</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in students %}
+          <tr>
+            <td>{{ student.name }}</td>
+            <td>{{ student.roll_number }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.course_name }} <span class="text-secondary">({{ student.code }})</span></td>
+            <td>
+              {% if student.percentage is none %}
+                <span class="text-secondary">Not marked</span>
+              {% elif student.percentage < threshold %}
+                <span class="badge text-bg-danger">{{ student.percentage }}%</span>
+              {% else %}
+                <span class="badge text-bg-success">{{ student.percentage }}%</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('delete_student', student_id=student.id) }}" onsubmit="return confirm('Are you sure you want to remove {{ student.name }}?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i> Delete
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-secondary py-4">No students yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

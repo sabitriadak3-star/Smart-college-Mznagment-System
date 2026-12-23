@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Smart College{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+  <div>
+    <h1 class="h3 mb-1">Dashboard</h1>
+    <p class="text-secondary mb-0">Students under {{ threshold }}% attendance are flagged below.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="icon"><i class="bi bi-people"></i></div>
+        <div>
+          <div class="text-secondary small">Students</div>
+          <div class="fs-3 fw-semibold">{{ totals.students }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="icon"><i class="bi bi-journal-bookmark"></i></div>
+        <div>
+          <div class="text-secondary small">Courses</div>
+          <div class="fs-3 fw-semibold">{{ totals.courses }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="icon"><i class="bi bi-calendar-check"></i></div>
+        <div>
+          <div class="text-secondary small">Marked today</div>
+          <div class="fs-3 fw-semibold">{{ totals.marked_today }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if alerts %}
+  <div class="alert alert-low d-flex gap-3 align-items-start mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+    <div>
+      <strong>{{ alerts|length }} student{{ 's' if alerts|length != 1 else '' }} below {{ threshold }}% attendance.</strong>
+      Follow up before the term review. The cutoff is {{ threshold }}%.
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-success d-flex gap-3 align-items-center" role="alert">
+    <i class="bi bi-check-circle-fill"></i>
+    <div>No student with recorded attendance is below {{ threshold }}%.</div>
+  </div>
+{% endif %}
+
+<div class="card panel">
+  <div class="card-header bg-white fw-semibold">Low attendance alert</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Student</th>
+          <th>Roll number</th>
+          <th>Course</th>
+          <th>Present</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in alerts %}
+          <tr>
+            <td>{{ student.name }}</td>
+            <td>{{ student.roll_number }}</td>
+            <td>{{ student.course_name }}</td>
+            <td>{{ student.present_days }} / {{ student.total_days }}</td>
+            <td><span class="badge text-bg-danger">{{ student.percentage }}%</span></td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-secondary text-center py-4">No students are under the {{ threshold }}% line.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card panel mt-4">
+  <div class="card-header bg-white fw-semibold">Courses</div>
+  <ul class="list-group list-group-flush">
+    {% for course in course_list %}
+      <li class="list-group-item d-flex justify-content-between">
+        <span>{{ course.name }}</span>
+        <span class="text-secondary">{{ course.code }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

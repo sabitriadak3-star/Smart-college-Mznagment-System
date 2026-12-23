@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance · Smart College{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Mark Attendance</h1>
+<div class="card panel mb-4">
+  <div class="card-body">
+    <form class="row g-3 align-items-end" method="get">
+      <div class="col-md-5">
+        <label class="form-label" for="course_id">Course</label>
+        <select class="form-select" id="course_id" name="course_id" required>
+          <option value="" disabled {% if not course_id %}selected{% endif %}>Select a course</option>
+          {% for course in courses %}
+            <option value="{{ course.id }}" {% if course_id == course.id|string %}selected{% endif %}>
+              {{ course.name }} ({{ course.code }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="attendance_date">Date</label>
+        <input class="form-control" id="attendance_date" name="attendance_date" type="date" required value="{{ attendance_date }}">
+      </div>
+      <div class="col-md-3">
+        <button class="btn btn-outline-primary w-100" type="submit">Load students</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if course_id and attendance_date %}
+  <div class="card panel">
+    <div class="card-body">
+      {% if students %}
+        <form method="post">
+          <input type="hidden" name="course_id" value="{{ course_id }}">
+          <input type="hidden" name="attendance_date" value="{{ attendance_date }}">
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Student</th>
+                  <th>Roll number</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in students %}
+                  {% set current = saved.get(student.id, 'Present') %}
+                  <tr>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.roll_number }}</td>
+                    <td>
+                      <div class="btn-group" role="group">
+                        <input class="btn-check" type="radio" name="status_{{ student.id }}" id="present-{{ student.id }}" value="Present" {% if current == 'Present' %}checked{% endif %}>
+                        <label class="btn btn-outline-success" for="present-{{ student.id }}">Present</label>
+                        <input class="btn-check" type="radio" name="status_{{ student.id }}" id="absent-{{ student.id }}" value="Absent" {% if current == 'Absent' %}checked{% endif %}>
+                        <label class="btn btn-outline-danger" for="absent-{{ student.id }}">Absent</label>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <button class="btn btn-primary" type="submit">Save attendance</button>
+        </form>
+      {% else %}
+        <p class="mb-0 text-secondary">No students are enrolled in this course yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

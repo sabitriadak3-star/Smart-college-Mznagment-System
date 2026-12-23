@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Add Student · Smart College{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h1 class="h3 mb-3">Add Student</h1>
+    <div class="card panel">
+      <div class="card-body p-4">
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label" for="name">Full name</label>
+            <input class="form-control" id="name" name="name" required maxlength="100">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="roll_number">Roll number</label>
+            <input class="form-control" id="roll_number" name="roll_number" required maxlength="30">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" id="email" name="email" type="email" required maxlength="120">
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="course_id">Course</label>
+            <select class="form-select" id="course_id" name="course_id" required>
+              <option value="" selected disabled>Select a course</option>
+              {% for course in courses %}
+                <option value="{{ course.id }}">{{ course.name }} ({{ course.code }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">Save student</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
